@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { doc, getDoc } from "firebase/firestore";
@@ -10,7 +10,7 @@ import { Product } from "@/types/plapops";
 import { formatRupiah } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 
-export default function ProductDetailPage() {
+function ProductDetailContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { addItem, totalItems } = useCart();
@@ -276,5 +276,21 @@ export default function ProductDetailPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function ProductDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center p-6">
+          <div className="plapops-card p-8 text-center font-bold text-[#230B59]">
+            Memuat produk Plapops...
+          </div>
+        </div>
+      }
+    >
+      <ProductDetailContent />
+    </Suspense>
   );
 }
