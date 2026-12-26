@@ -297,7 +297,14 @@ export default function AdminPage() {
     e.preventDefault();
     setSavingConfig(true);
     try {
-      await setDoc(doc(db, "settings", "store_config"), config);
+      // Otomatis bersihkan spasi/strip & ubah awalan 0 jadi 62
+      const cleanWa = config.whatsappNumber
+        .replace(/\D/g, "")
+        .replace(/^0/, "62");
+
+      const updatedConfig = { ...config, whatsappNumber: cleanWa };
+      await setDoc(doc(db, "settings", "store_config"), updatedConfig);
+      setConfig(updatedConfig);
       setConfigSaved(true);
       setTimeout(() => setConfigSaved(false), 2000);
     } finally {
