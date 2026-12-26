@@ -20,14 +20,17 @@ export default function HomePage() {
       try {
         const q = query(
           collection(db, "products"),
-          where("isActive", "==", true),
-          orderBy("createdAt", "desc")
+          where("isActive", "==", true)
         );
         const snap = await getDocs(q);
-        const list = snap.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        })) as Product[];
+        const list = snap.docs
+          .map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          })) as Product[];
+
+        // Urutkan terbaru di browser (tanpa butuh composite index)
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         setProducts(list);
       } catch (err) {
         console.error("Gagal memuat produk:", err);
