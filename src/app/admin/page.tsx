@@ -100,6 +100,8 @@ export default function AdminPage() {
   const [savingConfig, setSavingConfig] = useState(false);
   const [configSaved, setConfigSaved] = useState(false);
 
+  const [uploadingQris, setUploadingQris] = useState(false);
+
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
@@ -300,6 +302,23 @@ export default function AdminPage() {
       setTimeout(() => setConfigSaved(false), 2000);
     } finally {
       setSavingConfig(false);
+    }
+  };
+  const handleUploadQris = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingQris(true);
+    try {
+        // Upload ke folder 'products' supaya otomatis publik & bisa tampil di halaman checkout
+        const res = await uploadImageToDrive(file, "products", `qris-plapops-${Date.now()}-${file.name}`);
+        if (res.success && res.url) {
+        setConfig((prev) => ({ ...prev, qrisImageUrl: res.url as string }));
+        } else {
+        alert(res.error || "Gagal upload QRIS ke Google Drive");
+        }
+    } finally {
+        setUploadingQris(false);
+        e.target.value = "";
     }
   };
 
@@ -870,16 +889,47 @@ export default function AdminPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">
-                URL Gambar QRIS (default: /qris-plapops.png)
+              <label className="block text-xs font-bold mb-2">
+                Gambar QRIS (Upload langsung ke Google Drive)
               </label>
-              <input
-                value={config.qrisImageUrl}
-                onChange={(e) =>
-                  setConfig({ ...config, qrisImageUrl: e.target.value })
-                }
-                className="w-full border-2 border-[#230B59] rounded-xl px-3 py-2 text-sm"
-              />
+
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <label className="plapops-btn cursor-pointer bg-purple-50 text-[#230B59] text-xs font-bold px-3.5 py-2 flex items-center gap-2">
+                  <Upload className="w-4 h-4" />
+                  {uploadingQris ? "Mengunggah QRIS..." : "Pilih & Upload QRIS"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleUploadQris}
+                    className="hidden"
+                    disabled={uploadingQris}
+                  />
+                </label>
+
+                {config.qrisImageUrl && (
+                  <span className="text-[11px] font-bold text-green-700">
+                    ✓ Gambar QRIS siap disimpan
+                  </span>
+                )}
+              </div>
+
+              {/* Preview QRIS */}
+              {config.qrisImageUrl && (
+                <div className="mt-3 flex items-start gap-3">
+                  <img
+                    src={config.qrisImageUrl}
+                    alt="Preview QRIS"
+                    className="w-36 h-36 object-contain border-2 border-[#230B59] rounded-xl bg-white p-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setConfig((prev) => ({ ...prev, qrisImageUrl: "" }))}
+                    className="text-xs font-bold text-[#FF2E88] underline"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              )}
             </div>
 
             <button
