@@ -1,26 +1,38 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-plapops-indigo: #230B59;
+  --color-plapops-yellow: #FFD600;
+  --color-plapops-amber: #FF9F1C;
+  --color-plapops-pink: #FF2E88;
+  --color-plapops-purple: #9B51E0;
+  --color-plapops-bg: #F8F7FC;
+  --color-plapops-slate: #3B3355;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #F8F7FC;
+  color: #3B3355;
+}
+
+@layer components {
+  /* Efek bayangan stiker ala logo Plapops */
+  .plapops-card {
+    background-color: #FFFFFF;
+    border: 2px solid #230B59;
+    border-radius: 1rem;
+    box-shadow: 4px 4px 0px #230B59;
+  }
+
+  .plapops-btn {
+    border: 2px solid #230B59;
+    border-radius: 0.875rem;
+    box-shadow: 3px 3px 0px #230B59;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+
+  .plapops-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #230B59;
+  }
 }
